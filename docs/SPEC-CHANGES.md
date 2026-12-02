@@ -78,3 +78,17 @@ The autonomous part is validation, scoring, explained matching, refreshing autho
 - No new paid service or subscription was purchased for these features. Free source access does not eliminate hosting, storage, authentication, mail, phone, data-licensing or human operating costs. The original budget remains a planning assumption; modeled profit is not collected cash and excludes tax and any unallocated overhead.
 
 See [Free public-data sources](FREE-DATA-SOURCES.md) for verified endpoints, source dates, access failures and integration limits. Paid public SaaS billing, entitlements and self-service customer onboarding are not represented as complete by this build.
+
+
+## Friend pilot and environment labels · December 2, 2026
+
+| Change from the original plan | Why |
+| --- | --- |
+| Host a standalone DEV lab on a dedicated static site and offer an offline copy with the same four invented properties and three invented buyers. Label the connected app with its hosting environment. | A wholesaler can test the workflow and return a summary without a production account or access to Kahla's records. |
+| Display the score evidence and apply four buyer criteria to a simulated contract. | The tester can explain why one opportunity qualifies and why a particular buyer fits. |
+| Start the friend's real-data trial with their own permitted inbound inquiries in a separate workspace. Use the county assessor to check individual parcels. | The operator chose zero paid data spend. The vendor terms reviewed December 2 restrict using PropWire records or summaries in a third-party product. |
+| Add an illustrative percentage worksheet calculated on a gross assignment fee. | The parties can evaluate pricing while they establish their roles, data rights and any legally supportable compensation agreement. |
+
+The app build flagged the existing Next.js version. This branch updates Next.js from 16.4.3 to 16.4.6 to clear the dependency audit and release checks.
+
+See the [friend pilot guide](FRIEND-PILOT.md) for the exercise, data sources and compensation questions.

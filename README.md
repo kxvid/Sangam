@@ -4,6 +4,10 @@ A private workspace for Kahla Labs LLC's Inland Empire pilot: import authorized 
 
 **Mail and calls are manual.** Authorized uploaded exports are validated, deduplicated, scored and matched automatically. Scheduled refreshes re-evaluate stored records without changing their source dates. A separate explicit Census lookup sends only one selected property address and returns suggestions. No SMS, email, automated calls, bulk scraping, skip tracing, AI requests or new PropStream fetching runs in this release. Exporting a file does not mark a touch or start the pilot clock.
 
+## Wholesaler friend test
+
+Open the [hosted DEV dashboard](https://sangam-partner-dev.vercel.app/) or run `npm run build:pilot` and give your tester `public/dev/partner-lab.html`. The file works offline with fictional records and saves practice progress in the tester’s browser. The signed-in sidebar opens the hosted lab in a separate tab and labels the connected workspace PROD, PREVIEW or LOCAL according to its deployment. The standalone file always shows Development. [Ten-minute pilot and real-data intake](docs/FRIEND-PILOT.md)
+
 ## Start here
 
 - [Operator guide](docs/GETTING_STARTED.md): test the workflow, import real leads and prepare the first batch.
