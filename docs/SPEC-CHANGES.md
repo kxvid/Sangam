@@ -104,3 +104,15 @@ See the [friend pilot guide](FRIEND-PILOT.md) for the exercise, data sources and
 | Build the demo with local daisyUI controls, a shadcn comparison table and an embedded Higgsfield illustration. Provide editable Figma wireframes and an offline file. | The same guide works during a sales call or offline, without credentials, third-party image requests or access to another operator's data. |
 
 [Product guide](https://sangam-partner-dev.vercel.app/#product-guide) · [Design and verification notes](DEV-DESIGN-REVIEW.md)
+
+## Buyer pricing and customer value test · December 2, 2026
+
+| Change | Reason |
+| --- | --- |
+| Focus the customer offer on independent wholesalers who bring seller leads and a known buyer roster. | Data discovery and marketplaces are already available. This customer needs to know whether the contract still fits their buyers after costs, repairs or price change. |
+| Expose four editable assumptions, exact buyer exclusions and a conditional seller-price ceiling. | A wholesaler can distinguish a price problem from a repair limit and see which revision would change the outcome. |
+| Compare a dated buyer reply with the modeled price and net, then export a decision brief. | It matters whether a number came from a buyer or a worksheet. A partner can reproduce the arithmetic and decide which terms need confirmation. |
+| Offer a two-case trial scorecard with a usual-workflow comparison and optional willingness-to-pay question. | A speed claim needs timed, correct decisions. The tester can record a slower or assisted result, and can quote zero as the value of access. |
+| Deploy the revised fictional demo separately and prepare the signed-contract integration in the existing release pull request. | The friend can test immediately while real workspace permissions, source rights, suppressions and manual delivery continue to govern live business operations. |
+
+[Interactive deal test](https://sangam-partner-dev.vercel.app/#deal-test/ie-101) · [Product positioning and sources](WHOLESALER-PRODUCT.md) · [Test protocol](FRIEND-PILOT.md)

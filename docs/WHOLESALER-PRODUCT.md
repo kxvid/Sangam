@@ -1,6 +1,24 @@
 # Sangam for independent wholesalers
 
-**Decide which owner to follow up with, see why a property made the shortlist, and find buyers whose purchase criteria fit your signed contract.** Bring the seller records you have permission to use and your buyers’ stated preferences. Sangam keeps the supporting facts and the next decision together.
+**Can this deal pay your target fee at a price one of your buyers would consider?** Sangam is for independent wholesalers who already get seller inquiries and know buyers in their market. Bring your permitted records, the price you are considering and the buying criteria those buyers gave you. Open a property file to work out which fact to verify, which number would change the deal and who still fits.
+
+## The decision worth testing
+
+Suppose the seller price is $400,000, your costs are $5,000 and you want to keep $15,000 before taxes. The buyer purchase price you need is $420,000. The buyer's repair budget is a separate constraint. In the fictional Riverside case, Citrus House Co. accepts the ZIP, house type, $420,000 price and $42,000 repair estimate. If a new inspection puts repairs at $55,000, Citrus is $5,000 over its repair limit. Foothill Renovations can handle the repairs, but the target price is $10,000 over its ceiling. Those are two different conversations. A fresh repair estimate or different price could change the decision. Only a buyer can confirm an offer.
+
+Try those inputs in DEV. Then compare the fictional earlier offer of $415,000 with your $420,000 target. It leaves $10,000 after the example seller price and operator costs, $5,000 below your desired margin. Download the decision brief and ask the tester which term they would confirm before relying on that earlier offer. The signed-in workspace already supports reviewed imports, manual batches and matching for signed deals. The new private price-check integration is in the open release pull request. [Run the bungalow deal test](https://sangam-partner-dev.vercel.app/#deal-test/ie-101) · [Private workspace release](https://github.com/kxvid/Sangam/pull/6)
+
+## Where Sangam fits in a wholesaler's toolkit
+
+Product pages checked December 2, 2026. These alternatives already offer useful ways to source and place deals.
+
+| If the job is… | What is available |
+| --- | --- |
+| Finding properties and looking up owners | DealMachine provides property and owner search, filters and export to CSV or API. [DealMachine product overview](https://www.dealmachine.com/) |
+| Discovering active investors near a property | PropStream Investor Outreach supports purchase-history research, Best Match sorting, reusable investor lists and contact campaigns. [PropStream Investor Outreach](https://www.propstream.com/investor-outreach) |
+| Listing an off-market deal for potential buyers | Investorlift offers a marketplace where users can list deals, make offers and message sellers. [Investorlift marketplace](https://investorlift.com/pricing) |
+
+Choose Sangam when you already have the records and routinely reconcile your seller price, costs, requested margin and known buyers' limits across spreadsheets and messages. In a trial, take one of those decisions and see whether you can reach and explain it with fewer steps. The guide supports that decision even when every buyer falls outside the terms.
 
 ## What a customer gets
 
@@ -10,7 +28,7 @@
 | You prepare a first approach | Review eligibility, recipients and the exact material for a manual batch. | Whether to approve the batch, when to call or mail, and what actually happened. |
 | You hold a signed, assignable contract | Compare the deal to permitted buyers’ target ZIPs, property types, price ranges and repair budgets. | Which buyer to contact about your contract and how to negotiate the assignment. |
 
-The product is the workspace and its decision tools. A subscription would cover software access and support under the terms you choose to offer. Customers provide authorized data. Vendor records, skip-traced contact lists, negotiations and guaranteed deals are outside this package.
+The proposed paid package covers a workspace and software support. The free trial gives the tester a specific purchase to consider. What would they pay to use the workspace next month with their own leads and buyers? All trial scenarios use fictional data and require $0 in paid data services. The fee worksheet separately models their deal economics.
 
 ## Let a prospective customer try it
 

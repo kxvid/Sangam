@@ -6,7 +6,7 @@ A private workspace for Kahla Labs LLC's Inland Empire pilot: import authorized 
 
 ## Wholesaler friend test
 
-Share the [DEV product guide](https://sangam-partner-dev.vercel.app/#product-guide) with a prospective customer. They can open the bungalow file, check what earned its score, compare possible buyers and download their feedback. For offline use, run `npm run build:pilot` and share `public/dev/partner-lab.html`. The demo labels its fictional records and saves practice in the tester’s browser. The signed-in sidebar labels the connected workspace PROD, PREVIEW or LOCAL according to its deployment. [Customer package](docs/WHOLESALER-PRODUCT.md) · [Ten-minute pilot and real-data intake](docs/FRIEND-PILOT.md)
+Share the [bungalow deal test](https://sangam-partner-dev.vercel.app/#deal-test/ie-101) with a wholesaler who already has seller leads and buyer relationships. They can change repairs, seller price, costs or the margin they want, then download the buyer-by-buyer reasoning. The [product guide](https://sangam-partner-dev.vercel.app/#product-guide) explains the package. The Partner worksheet can compare measured review times and record the tester's stated willingness to pay. For offline use, run `npm run build:pilot` and share `public/dev/partner-lab.html`. The DEV file uses fictional records. The signed-in sidebar labels the connected workspace PROD, PREVIEW or LOCAL according to its deployment. [Customer package](docs/WHOLESALER-PRODUCT.md) · [Friend-test protocol and real-data intake](docs/FRIEND-PILOT.md)
 
 ## Start here
 

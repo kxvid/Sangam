@@ -6,7 +6,7 @@ import axe from 'axe-core';
 const url = new URL('../public/dev/partner-lab.html', import.meta.url).href;
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined });
 const fitNames = ['Citrus House Co.', 'Foothill Renovations', 'Valley Duplex Group'];
-const views = ['Opportunity desk', 'Data sources', 'Partner worksheet', 'Product guide'];
+const views = ['Opportunity desk', 'Deal test', 'Data sources', 'Partner worksheet', 'Product guide'];
 const buttons = (page, name) => page.getByRole('button', { name, exact: true });
 const links = (page, name) => page.getByRole('link', { name, exact: true });
 async function openView(page, name) {
@@ -16,14 +16,20 @@ async function openView(page, name) {
 async function inspectLayout(page) {
   assert.equal(await page.getByRole('heading', {level:1}).count(), 1);
   const issues = await page.evaluate(() => {
-    const visible = [...document.querySelectorAll('a,button,select,summary')]
+    const visible = [...document.querySelectorAll('a,button,select,summary,input')]
       .filter(e => e.offsetWidth && e.offsetHeight && e.getClientRects().length && getComputedStyle(e).clipPath === 'none');
     return {
       overflow: document.documentElement.scrollWidth > innerWidth,
       small: visible.filter(e => e.getBoundingClientRect().height < 43.9 || e.getBoundingClientRect().width < 43.9).map(e=>e.innerText),
     };
   });
-  assert.deepEqual(issues, { overflow:false, small:[] });
+  if (issues.overflow) {
+    const overflow = await page.locator('body *').evaluateAll(nodes => nodes
+      .filter(node => node.getBoundingClientRect().right > innerWidth + 1)
+      .slice(0, 8).map(node => [node.tagName, node.textContent?.trim().slice(0, 35)]));
+    assert.fail('Horizontal overflow on ' + page.url() + ': ' + JSON.stringify(overflow));
+  }
+  assert.deepEqual(issues.small, [], page.url());
 }
 async function compareBuyers(page) {
   const reports = page.locator('details').filter({has:page.getByRole('table',{includeHidden:true})});
@@ -40,6 +46,61 @@ async function compareBuyers(page) {
     assert.equal(rows.length,4);
     assert.equal(rows.filter(t=>t.endsWith('Outside')).length,[0,1,3][i]);
   }
+}
+async function exerciseDealTest(page) {
+  await links(page, 'Try the bungalow deal test').click();
+  assert.equal(new URL(page.url()).hash, '#deal-test/ie-101');
+  const check = page.getByRole('region', { name: 'Buyer price check' });
+  const buyer = name => check.locator('summary').filter({ hasText: name });
+  assert.match(await buyer('Citrus House Co.').textContent(), /Fits/);
+  await buttons(page, 'Try $55,000 in repairs').click();
+  assert.match(await buyer('Citrus House Co.').textContent(), /\$5,000 over/);
+  assert.match(await buyer('Foothill Renovations').textContent(), /\$10,000 over/);
+  await page.getByLabel('Seller contract price').fill('390000');
+  assert.match(await buyer('Foothill Renovations').textContent(), /Fits/);
+  const downloading = page.waitForEvent('download');
+  await buttons(page, 'Download decision brief').click();
+  const brief = await readFile(await (await downloading).path(), 'utf8');
+  for (const term of ['Fictional DEV scenario', 'Orange Grove bungalow', '$390,000', '$55,000', '$410,000', 'Foothill Renovations', '$415,000']) {
+    assert.ok(brief.includes(term), term);
+  }
+  await page.getByLabel('Practice property').selectOption('IE-102');
+  await page.waitForURL(url => url.hash === '#deal-test/ie-102');
+  assert.equal(await page.getByLabel('Estimated repairs').inputValue(), '30000');
+  assert.equal(await page.getByLabel('Seller contract price').inputValue(), '370000');
+  await page.getByLabel('Estimated repairs').fill('45000');
+  assert.match(await buyer('Valley Duplex Group').textContent(), /\$5,000 over/);
+  await page.getByLabel('Operator costs').fill('');
+  assert.match(await check.textContent(), /Unknown/);
+  await inspectLayout(page);
+  await openView(page, 'Product guide');
+}
+async function exerciseScorecard(page) {
+  const section = page.locator('details').filter({ has: page.getByRole('button', { name: 'Download trial scorecard', includeHidden:true }) }).first();
+  await section.locator('summary').first().click();
+  assert.match(await section.getByRole('status').textContent(), /0\/4/);
+  for (const [name, usual, sangam] of [['Orange Grove bungalow','100','90'], ['Valley View duplex','80','75']]) {
+    const group = section.getByRole('group', { name, exact:true });
+    await group.getByLabel('Usual workflow seconds').fill(usual);
+    await group.getByLabel('Sangam seconds').fill(sangam);
+    for (const method of ['Usual workflow','Sangam']) await group.getByLabel(method + ' verdict').selectOption('correct');
+  }
+  const result = section.getByRole('status');
+  assert.match(await result.textContent(), /15 seconds less/);
+  const duplex = section.getByRole('group', { name:'Valley View duplex' });
+  await duplex.getByLabel('Sangam seconds').fill('90');
+  assert.match(await result.textContent(), /same time/);
+  await duplex.getByLabel('Sangam seconds').fill('91');
+  assert.match(await result.textContent(), /1 second more/);
+  await duplex.getByLabel('Sangam verdict').selectOption('unsupported');
+  assert.match(await result.textContent(), /unverified/);
+  await section.getByLabel('Monthly price you would pay (USD)').fill('0');
+  const downloading = page.waitForEvent('download');
+  await buttons(page, 'Download trial scorecard').click();
+  const feedback = await readFile(await (await downloading).path(), 'utf8');
+  assert.match(feedback, /unverified/);
+  assert.match(feedback, /\$0\.00/);
+  await inspectLayout(page);
 }
 try {
   for (const width of [1440, 375]) {
@@ -73,7 +134,8 @@ try {
     await inspectLayout(page);
     assert.equal(new URL(page.url()).hash,'#product-guide');
     await page.reload();
-    await page.getByRole('heading',{name:'Product guide',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Which buyer still fits?',exact:true}).waitFor();
+    await exerciseDealTest(page);
     await links(page,'Open bungalow file').click();
     await page.getByRole('heading',{name:'Orange Grove bungalow',exact:true}).waitFor();
     await selectLead('Valley View duplex');
@@ -82,7 +144,7 @@ try {
     await page.reload();
     await page.getByRole('heading',{name:'Valley View duplex',exact:true}).waitFor();
     await page.goBack();
-    await page.getByRole('heading',{name:'Product guide',exact:true}).waitFor();
+    await page.getByRole('heading',{name:'Which buyer still fits?',exact:true}).waitFor();
     await links(page,'Open bungalow file').click();
     await page.getByRole('heading',{name:'Orange Grove bungalow',exact:true}).waitFor();
     const evidence=page.locator('summary').filter({hasText:'Scoring evidence'});await evidence.click();await evidence.click();
@@ -93,6 +155,7 @@ try {
     await page.reload();await page.getByText('Full fit',{exact:true}).waitFor();
     const back=links(page,'Back to lead comparison');if(await back.isVisible()) await back.click();
     await openView(page,'Partner worksheet');await inspectLayout(page);
+    await exerciseScorecard(page);
     for(const fee of [10000,15000,20000,30000]) {
       await page.getByLabel('Example assignment fee').selectOption(String(fee));
       for(const share of [5,10,15,20]) {
@@ -132,5 +195,5 @@ try {
   await page.evaluate(()=>localStorage.setItem('sangam:dev:friend-pilot:v1','{'));await page.reload();
   await page.getByRole('status').filter({hasText:'could not be opened'}).waitFor();
   await context.close();
-  console.log('Pilot verified: two full offline workflows, score sums, buyer exclusions, 16 fee scenarios, evidence, download, reset, storage recovery, mobile targets, four view accessibility scans and landscape layout.');
+  console.log('Pilot verified: desktop and mobile offline workflows, deal repricing, recorded offer comparison, decision brief, trial scorecard, 16 fee scenarios, recovery and five accessible views.');
 } finally { await browser.close(); }

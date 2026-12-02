@@ -25,15 +25,20 @@ const result = await build({
 });
 
 // Keep the tester distribution independent of server modules, private data and APIs.
+const localInputs = new Set([
+  '<stdin>', 'components/pilot-lab.tsx', 'components/pilot-lab.module.css', 'components/lab-table.tsx',
+  'components/offer-check.tsx', 'components/offer-check.module.css', 'src/operations/offer-check.ts',
+  'components/trial-scorecard.tsx', 'components/trial-scorecard.module.css',
+]);
 for (const input of Object.keys(result.metafile.inputs)) {
-  if (!['<stdin>', 'components/pilot-lab.tsx', 'components/pilot-lab.module.css', 'components/lab-table.tsx'].includes(input)
+  if (!localInputs.has(input)
     && !/(?:^|\/)node_modules\/(?:react|react-dom|scheduler|lucide-react|clsx)\//.test(input)) {
     throw new Error('Unexpected partner lab dependency: ' + input);
   }
 }
 const js = result.outputFiles.find(file => file.path.endsWith('.js')).text.replace(/<\/script/gi, '<\\/script');
 const ui = await postcss([tailwind({
-  content: ['components/pilot-lab.tsx', 'components/lab-table.tsx'].map(path => resolve(root, path)),
+  content: ['components/pilot-lab.tsx', 'components/lab-table.tsx', 'components/offer-check.tsx'].map(path => resolve(root, path)),
   corePlugins: { preflight: false },
   daisyui: { themes: ['light'], logs: false },
   plugins: [daisyui],

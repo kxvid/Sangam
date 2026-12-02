@@ -30,6 +30,8 @@ PropStream still requires your authorized export. Scheduled refresh re-evaluates
 
 ## Before inviting paying customers
 
+The pending private release adds **Daily work → Profit scenarios → Buyer price check**. Select a property with a qualifying signed, assignable contract. Enter seller price, the operator's costs, target net margin and repairs. Review which of the workspace's permitted buyers fit all four criteria and compare any eligible recorded offer against the current target. An older observation includes its date for reconfirmation. Use **Download decision brief** to keep the scenario. The operator separately records any negotiated outcome. [Try the fictional DEV version](https://sangam-partner-dev.vercel.app/#deal-test)
+
 The current release is a private pilot with administrator-provisioned workspaces. Customer billing, self-service onboarding and production backup/restore evidence are separate release requirements. No paid subscription was started for this build. Verify operating expenses, support ownership and source rights for each customer before selling a managed or self-service service. The app does not promise profit or remove negotiation and closing work.
 
 All changes and their reasons are tracked in [SPEC-CHANGES.md](SPEC-CHANGES.md).

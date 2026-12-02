@@ -1,5 +1,11 @@
 # Partner dashboard design review
 
+## Deal test and trial scorecard update
+
+The illustrated release now includes a fifth view, **Deal test**. The $420,000 bungalow scenario falls from one matching buyer to zero when repairs increase to $55,000. Foothill's terms support a hypothetical $390,000 seller ceiling at the revised estimate, $5,000 of modeled costs and $15,000 of desired margin. The earlier fictional $415,000 reply yields $10,000 before tax at the original $400,000 seller price. The dated reply and the updated buy-box result appear separately. [Run the deal test](https://sangam-partner-dev.vercel.app/#deal-test/ie-101)
+
+Browser checks cover property switching, clearing unknown costs, recalculating a buyer's price fit and exporting the selected assumptions and dated reply. The paid-value trial accepts observations for both cases in both workflows. The tests exercise a faster result, a tie, a slower result, an unsupported handoff and a zero willingness-to-pay response. New results are tested on desktop, phone and at 200% text size. Numbers from these software checks are fictional. The original four-view design review follows below. [Try the partner worksheet](https://sangam-partner-dev.vercel.app/#partner-worksheet)
+
 Reviewed December 2, 2026. The customer exercise is to research a seller lead, test a buyer's criteria against a practice contract and explain what the software would be worth in the customer's own work. [Open the DEV product guide](https://sangam-partner-dev.vercel.app/#product-guide)
 
 ## Design references and decisions

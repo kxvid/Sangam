@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, BookOpen, Check, ChevronDown, Download, ExternalLink, ListFilter, MapPin, RotateCcw, SlidersHorizontal, NotebookText } from "lucide-react";
+import { ArrowDown, BookOpen, Calculator, Check, ChevronDown, Download, ExternalLink, ListFilter, MapPin, RotateCcw, SlidersHorizontal, NotebookText } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./lab-table";
+import OfferCheck from "./offer-check";
+import { calculateOfferCheck } from "../src/operations/offer-check";
+import TrialScorecard, { clearTrialScorecard } from "./trial-scorecard";
 import s from "./pilot-lab.module.css";
 
 const facts = {
@@ -36,8 +39,26 @@ const instructions = [
   "Compare this sample contract with the buyers’ stated buying criteria.",
   "See where each buyer fits the property and where the terms fall outside their range.",
 ];
-const tabs = ["Opportunity desk", "Data sources", "Partner worksheet", "Product guide"] as const;
-const routeIds = ["opportunity-desk", "data-sources", "partner-worksheet", "product-guide"] as const;
+const tabs = ["Opportunity desk", "Deal test", "Data sources", "Partner worksheet", "Product guide"] as const;
+const routeIds = ["opportunity-desk", "deal-test", "data-sources", "partner-worksheet", "product-guide"] as const;
+const navIcons = [ListFilter, Calculator, BookOpen, SlidersHorizontal, NotebookText];
+const scenarioBuyers = buyers.map(buyer => ({
+  id: buyer.name, name: buyer.name, zips: buyer.zips, propertyTypes: buyer.kinds,
+  minPrice: buyer.min, maxPrice: buyer.max, rehabMax: buyer.rehab,
+}));
+const demoCosts = 5000;
+const demoMargin = 15000;
+const bungalowExampleOffer = [{ buyerId: buyers[0].name, amount: 415000, occurredAt: "2026-10-20T18:00:00Z" }];
+const scenarioLink = (lead: Lead) => "#deal-test/" + lead.id.toLowerCase();
+const scenarioTerms = (lead: Lead) => ({
+  sellerPrice: lead.price - demoCosts - demoMargin, operatorCosts: demoCosts,
+  targetMargin: demoMargin, repairs: lead.rehab,
+});
+const revisedBungalowRepairs = 55000;
+const bungalowCases = [leads[0].rehab, revisedBungalowRepairs].map(repairs => ({
+  repairs,
+  fits: calculateOfferCheck({zip: leads[0].zip, propertyType: leads[0].kind}, scenarioBuyers, {...scenarioTerms(leads[0]), repairs}).fitCount,
+}));
 const filters = ["All", "Score 8+", "Shortlisted"] as const;
 type Tab = (typeof tabs)[number];
 type Filter = (typeof filters)[number];
@@ -136,17 +157,21 @@ export default function PilotLab({ heroSrc }: { heroSrc?: string } = {}) {
   const [loaded, setLoaded] = useState(false);
   const [storageMessage, setStorageMessage] = useState("");
   const [route, setRoute] = useState(() => typeof window === "undefined" ? "" : window.location.hash.slice(1));
-  const routeIndex = routeIds.findIndex(id => id === route);
+  const [pageId, scenarioId] = route.split("/");
+  const routeIndex = routeIds.findIndex(id => id === pageId);
   const tab: Tab = tabs[routeIndex < 0 ? 0 : routeIndex];
+  const scenarioLead = leads.find(item => item.id.toLowerCase() === scenarioId) ?? leads[0];
   const [filter, setFilter] = useState<Filter>("All");
   const [confirmReset, setConfirmReset] = useState(false);
   const caseRef = useRef<HTMLElement>(null);
+  const navigationOccurred = useRef(false);
   useEffect(() => {
     try { setProgress(restore()); } catch { setStorageMessage("Your saved practice could not be opened. You can start again with these samples."); }
     setLoaded(true);
   }, []);
   useEffect(() => {
     const followLocation = () => {
+      navigationOccurred.current = true;
       setRoute(window.location.hash.slice(1));
       setConfirmReset(false);
     };
@@ -160,13 +185,14 @@ export default function PilotLab({ heroSrc }: { heroSrc?: string } = {}) {
       setProgress(p => p.selected === leads[0].id ? p : {...p, selected: leads[0].id});
     }
     const frame = requestAnimationFrame(() => {
-      const target = route === "case-ie-101" ? caseRef.current : document.getElementById(route);
-      target?.focus({preventScroll: true});
-      if (routeIds.some(id => id === route)) window.scrollTo({top: 0});
+      const target = route === "case-ie-101" ? caseRef.current : document.getElementById(pageId);
+      if (pageId === "deal-test" && document.activeElement?.id === "scenario-property") return;
+      if (navigationOccurred.current || !routeIds.some(id => id === pageId)) target?.focus({preventScroll: true});
+      if (routeIds.some(id => id === pageId)) window.scrollTo({top: 0});
       else target?.scrollIntoView({block: "start"});
     });
     return () => cancelAnimationFrame(frame);
-  }, [route, loaded]);
+  }, [route, pageId, loaded]);
   useEffect(() => {
     if (!loaded) return;
     try { window.localStorage.setItem(storeKey, JSON.stringify(progress)); }
@@ -192,6 +218,7 @@ export default function PilotLab({ heroSrc }: { heroSrc?: string } = {}) {
     setProgress(p => ({...p, selected: lead.id, steps: {...p.steps, [lead.id]: step + 1}}));
   }
   function reset() {
+    clearTrialScorecard();
     setProgress(initial); setFilter("All"); setConfirmReset(false);
     window.location.replace("#opportunity-desk");
   }
@@ -214,7 +241,7 @@ export default function PilotLab({ heroSrc }: { heroSrc?: string } = {}) {
     </div></header>
     <div className={s.navWrap}><div className={s.shell}>
       <nav className={s.nav} aria-label="Workspace views">{tabs.map((name,i) => {
-        const Icon = [ListFilter, BookOpen, SlidersHorizontal, NotebookText][i];
+        const Icon = navIcons[i];
         return <a key={name} href={"#" + routeIds[i]} aria-current={tab === name ? "page" : undefined}><Icon size={17} aria-hidden="true"/>{name}</a>;
       })}</nav>
       <div className={s.reset}>{confirmReset ? <><span>Clear practice?</span><button type="button" onClick={reset}>Reset</button><button type="button" onClick={() => setConfirmReset(false)}>Cancel</button></> : <button type="button" onClick={() => setConfirmReset(true)}><RotateCcw size={14} aria-hidden="true"/>Reset practice</button>}</div>
@@ -257,32 +284,57 @@ export default function PilotLab({ heroSrc }: { heroSrc?: string } = {}) {
               <ol className={'steps '+s.steps} aria-label="Practice deal progress">{stages.map((name,i) => <li key={name} className={i <= step ? "step step-primary" : "step"} data-complete={i <= step} aria-current={i === step ? "step" : undefined}>{name}</li>)}</ol>
               <p aria-live="polite">{score(lead) < threshold ? "This sample falls below the 8-point threshold. Select a higher-scoring property to practice an offer." : instructions[step]}</p>
               {step < 4 && <button type="button" className={'btn '+s.primary} disabled={!loaded || score(lead) < threshold} onClick={advance}>{actions[step]}</button>}
+              <a className={s.caseScenario} href={scenarioLink(lead)}>Test this property's numbers</a>
             </div>
             {step === 4 && <BuyerMatrix lead={lead}/>}
             <a className={s.returnLink} href="#lead-queue">Back to lead comparison</a>
           </section>}
         </div>
       </>}
+      {tab === "Deal test" && <>
+        <header className={s.scenarioHeader}>
+          <div><p className={s.label}>Contract economics · Fictional exercise</p>
+            <h1 id="deal-test" tabIndex={-1} className={s.pageTitle}>Deal test</h1>
+            <p>Change a number and see which buyers still fit. Download your brief to keep a copy of the assumptions.</p></div>
+          <div><label htmlFor="scenario-property">Practice property</label>
+            <select id="scenario-property" value={scenarioLead.id} onChange={event => {
+              const next = leads.find(item => item.id === event.target.value);
+              if (next) window.location.hash = scenarioLink(next);
+            }}>{leads.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select>
+            <p>{scenarioLead.city} · {scenarioLead.zip} · {scenarioLead.kind === "SFR" ? "Single-family" : "Duplex"}</p></div>
+        </header>
+        <OfferCheck key={scenarioLead.id} property={{label: scenarioLead.name, zip: scenarioLead.zip, propertyType: scenarioLead.kind}}
+          buyers={scenarioBuyers} contextLabel="Fictional DEV scenario"
+          referenceOffers={scenarioLead.id === leads[0].id ? bungalowExampleOffer : undefined}
+          repairExample={scenarioLead.id === leads[0].id ? {amount: revisedBungalowRepairs, label: "Try $55,000 in repairs"} : undefined}
+          initial={scenarioTerms(scenarioLead)}/>
+      </>}
       {tab === "Data sources" && <><h1 id="data-sources" tabIndex={-1} className={s.pageTitle}>Data sources</h1><SourceGuide/></>}
       {tab === "Product guide" && <>
-        <section className={s.guideCover}><div><p className={s.label}>For independent real estate wholesalers</p>
-          <h1 id="product-guide" tabIndex={-1} className={s.pageTitle}>Product guide</h1>
-          <h2>A working desk for your seller list.</h2>
-          <p>Sangam helps you decide which property to research next. Once you hold a contract, compare it with the criteria your buyers gave you and keep track of each manual handoff.</p></div>
+        <section className={s.guideCover}><div><p className={s.label}>Product guide · For independent wholesalers</p>
+          <h1 id="product-guide" tabIndex={-1} className={s.pageTitle}>Which buyer still fits?</h1>
+          <p>Bring the seller file and the buy boxes your cash buyers gave you. Sangam puts your contract price, costs and target margin beside each buyer’s limits so you can see which call is worth making.</p>
+          <a className={'btn '+s.primary+' '+s.guideAction} href={scenarioLink(leads[0])}>Try the bungalow deal test</a></div>
           {heroSrc && <figure className={s.heroFigure}><img src={heroSrc} alt="A California bungalow and citrus trees in the foothills" width="960" height="640" fetchPriority="high"/><figcaption>Inland Empire · Illustration</figcaption></figure>}
         </section>
         <div className={s.guideBody}><div>
-          <article><h3>What you bring</h3><p>Your permitted seller list, dated evidence for each property, and buyer preferences for ZIP, type, price and repair budget. You supply the leads and any signed contracts.</p></article>
-          <article><h3>What the software does</h3><p>Ranks the records you import, shows the facts behind the scores, and compares a contracted deal with buyer criteria. In the operating workspace, you can prepare reviewed batches and record what happened after delivery.</p></article>
-          <article><h3>What you handle</h3><p>You verify the facts, contact owners manually, negotiate the purchase, sign the documents and work with escrow. A matching buyer still has to agree to the deal.</p></article>
-        </div><aside className={s.guideExample}><p className={s.label}>Inside the demo</p><h3>Follow one property file</h3>
-          <p>The Riverside bungalow earns {score(leads[0])} points across {leads[0].facts.length} sample signals. Open the file, read its evidence and try matching a practice contract.</p>
+          <article><h3>Choose the seller file worth opening</h3><p>Bring inquiries or records you have permission to use. Open the evidence behind a score and decide what to verify with the owner. You make the call and negotiate the purchase.</p></article>
+          <article><h3>See exactly where a buyer drops out</h3><p>A buyer can accept the ZIP and price yet pass on the repairs. Test a different estimate, see the failed condition and decide whether to revisit the numbers or speak with a different buyer.</p></article>
+          <article><h3>Know what a buyer’s offer leaves you</h3><p>Compare a recorded offer with your target. A $415,000 offer on the sample bungalow leaves $10,000 after the $400,000 purchase and $5,000 in modeled costs. Download the assumptions and shortfall for your partner before you decide how to respond.</p></article>
+        </div><aside className={s.guideExample}><p className={s.label}>Inside the demo · Riverside</p><h3>The repair estimate just changed.</h3>
+          <dl className={s.caseComparison} aria-label="Buyers fitting the bungalow at a $420,000 buyer price">
+            {bungalowCases.map(({repairs, fits}) => <div key={repairs}><dt>{usd(repairs)} repairs</dt>
+              <dd><span className={s.fitMarks} aria-hidden="true">{scenarioBuyers.map((buyer, i) => <i key={buyer.id} data-fit={i < fits}/>)}</span>
+                {fits} of {scenarioBuyers.length} fit</dd></div>)}
+          </dl>
+          <p>At the revised estimate, Citrus is $5,000 over its repair limit. Foothill can take the work, but its price ceiling is $10,000 below the $420,000 you need.</p>
           <a className={'btn '+s.primary} href="#case-ie-101">Open bungalow file</a>
-          <p className={s.guideFine}>DEV counts the fictional choices made in this browser. Production tracks actual recorded touches, offers and signed contracts in your workspace.</p>
+          <p className={s.guideFine}>This DEV walkthrough uses fictional properties and buyers. Mail, calls and buyer delivery in the operating workspace are manual.</p>
         </aside></div>
       </>}
       {tab === "Partner worksheet" && <>
         <h1 id="partner-worksheet" tabIndex={-1} className={s.pageTitle}>Partner worksheet</h1>
+        <TrialScorecard/>
         <section className={s.feeGrid}><div className={s.feeInputs}><p className={s.label}>Assignment economics</p><h2>Model a fee split</h2><p>Choose a gross assignment fee and a hypothetical share. Both figures are examples you can change.</p>
           <label>Example assignment fee<select value={progress.fee} onChange={e => setProgress(p => ({...p,fee:Number(e.target.value)}))}>{fees.map(v => <option value={v} key={v}>{usd(v)}</option>)}</select></label>
           <label>Example share<select value={progress.share} onChange={e => setProgress(p => ({...p,share:Number(e.target.value)}))}>{shares.map(v => <option value={v} key={v}>{v}%</option>)}</select></label>

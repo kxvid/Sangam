@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Calculator, Check, Database, ListChecks, RefreshCw, ShieldCheck, Users } from "lucide-react";
-import type { AcquisitionState, Command, Lead, Role, Summary } from "@/src/acquisition/types";
+import type { AcquisitionState, Command, Contract, Lead, Role, Summary } from "@/src/acquisition/types";
+import { localParts, suppressed } from "@/src/acquisition/policy";
 import { buildBuyerPipeline, buildDailyQueue, buildMarketReadiness, calculateProfitScenario } from "@/src/operations";
+import { buyerContactEvidenceBlockers, buyerFollowUpBlockers } from "@/src/operations/buyers";
 import type { BuyerActivityKind, BuyerPipelineRow, DailyWorkItem, ProfitInputs, ProfitScenario, QueueTarget, ScenarioName } from "@/src/operations";
 import { DeskForm, Empty, Field, Money, Panel, Pill, dateValue, humanize, numberValue, prettyDate, textValue, type FieldSpec } from "./acquisition-ui";
 import { PublicDataPanel } from "./public-data-panel";
+import OfferCheck from "./offer-check";
 
 type Workspace = { id: string; name: string; role: Role };
 type Payload = { state: AcquisitionState; version: number; summary: Summary; asOf: string; sourceHolds?: Record<string, string>; workspace?: Workspace; role?: Role; result?: unknown };
@@ -123,7 +126,7 @@ export function OperationsDesk() {
       {["queue", "profit", "buyers"].includes(tab) && <div className="acq-toolbar"><label htmlFor="operations-data-view">Data view</label><select className="acq-input" id="operations-data-view" value={synthetic ? "practice" : "real"} onChange={event => setSynthetic(event.target.value === "practice")}><option value="real">Real business records</option><option value="practice">Fictional practice records</option></select><span className="acq-muted">{synthetic ? "Practice only. These records do not count toward real targets or income." : "Practice records are excluded."}</span></div>}
       <div key={`${workspaceId}:${synthetic}`}>
         {tab === "queue" && <WorkQueue state={payload.state} summary={payload.summary} now={payload.asOf} synthetic={synthetic} workspaceId={workspaceId} sourceHolds={payload.sourceHolds} />}
-        {tab === "profit" && <ProfitScenarios state={payload.state} synthetic={synthetic} busy={busy} command={command} workspaceId={workspaceId} />}
+        {tab === "profit" && payload.workspace?.id === workspaceId && <ProfitScenarios state={payload.state} synthetic={synthetic} busy={busy} command={command} workspaceId={workspaceId} now={payload.asOf} sourceHolds={payload.sourceHolds} current={!busy && !error} />}
         {tab === "buyers" && <BuyerFollowUps state={payload.state} now={payload.asOf} synthetic={synthetic} busy={busy} command={command} workspaceId={workspaceId} sourceHolds={payload.sourceHolds} />}
         {tab === "readiness" && <Readiness state={payload.state} summary={payload.summary} now={payload.asOf} workspaceId={workspaceId} sourceHolds={payload.sourceHolds} />}
         {tab === "data" && <PublicDataPanel workspaceId={workspaceId} state={payload.state} version={payload.version} onWorkspaceChanged={() => void reload(workspaceId)} />}
@@ -158,7 +161,76 @@ function Currency({ value }: { value: number | null | undefined }) {
   return <>{value == null ? "Unknown" : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 }).format(value)}</>;
 }
 
-function ProfitScenarios({ state, synthetic, busy, command, workspaceId }: { state: AcquisitionState; synthetic: boolean; busy: boolean; command: CommandRunner; workspaceId: string }) {
+type PriceCheckContext = { state: AcquisitionState; now: string; sourceHolds?: Record<string, string> };
+
+function recordedBy(at: string, now: string) {
+  return Date.parse(at) <= Date.parse(now);
+}
+
+function ContractPriceCheck({ state, lead, contract, saved, now, sourceHolds }: PriceCheckContext & {
+  lead: Lead; contract?: Contract; saved?: ProfitScenario;
+}) {
+  let hold = "";
+  if (!contract || contract.synthetic !== lead.synthetic || !contract.assignable ||
+      !contract.reference.trim() || !contract.disclosuresReference.trim() ||
+      !(Date.parse(contract.signedAt) <= Date.parse(now))) {
+    hold = "Record a signed, assignable contract and its disclosures to compare this property with named buyers.";
+  } else if (contract.termination || contract.closingDate < localParts(now).day ||
+      state.assignments.some(item => item.contractId === contract.id) || state.closings.some(item => item.contractId === contract.id)) {
+    hold = "Choose an open contract within its documented closing date.";
+  } else if (suppressed(state, lead) || !lead.source.trim() || !lead.permissionReference.trim() ||
+      !recordedBy(lead.sourceDate, now) || (lead.automationSourceId && !sourceHolds)) {
+    hold = "Review the property's suppression, permitted source and observation date before comparing buyers.";
+  } else {
+    hold = sourceHolds?.[lead.id] || buyerContactEvidenceBlockers(state, contract, now)[0] || "";
+  }
+  if (!contract || hold) return <div className="acq-info"><ShieldCheck size={18} /><p><strong>Buyer price check</strong><br />{hold}</p></div>;
+
+  const pipeline = buildBuyerPipeline({ ...state, contracts: [contract] }, now, lead.synthetic, sourceHolds);
+  const declined = new Set(pipeline.filter(row => row.stage === "declined").map(row => row.buyerId));
+  const buyers = state.buyers.filter(buyer => buyer.synthetic === lead.synthetic &&
+    buyer.sourceReference.trim() && buyer.permissionReference.trim() && Date.parse(buyer.permissionAt) <= Date.parse(now) &&
+    recordedBy(buyer.updatedAt, now) && !declined.has(buyer.id) &&
+    buyerFollowUpBlockers(state, contract, buyer, now).length === 0)
+    .map(({ id, name, zips, propertyTypes, minPrice, maxPrice, rehabMax, updatedAt }) => ({
+      id, name, zips, propertyTypes, minPrice, maxPrice, rehabMax, observedAt: updatedAt,
+    }));
+  const permitted = new Set(buyers.map(buyer => buyer.id));
+  const referenceOffers = pipeline.flatMap(row => {
+    if (row.stage !== "offered" || !row.latestOffer || row.blockers.length || !permitted.has(row.buyerId)) return [];
+    return [{ buyerId: row.buyerId, amount: row.latestOffer.amount, occurredAt: row.latestOffer.occurredAt }];
+  });
+  const plan = saved && recordedBy(saved.recordedAt, now) ? saved : undefined;
+  const underwriting = lead.underwriting && recordedBy(lead.underwriting.recordedAt, now) ? lead.underwriting : null;
+  const inputs = plan?.inputs;
+  const repairs = inputs ? inputs.repairs : underwriting?.repairs ?? null;
+  let operatorCosts = null;
+  let targetMargin = null;
+  if (inputs && inputs.operatorClosingCosts !== null && inputs.marketingBudget !== null && inputs.otherDealCosts !== null) {
+    operatorCosts = Math.round((inputs.operatorClosingCosts + inputs.marketingBudget + inputs.otherDealCosts) * 100) / 100;
+    if (inputs.targetAssignmentFee !== null && inputs.targetAssignmentFee >= operatorCosts) {
+      targetMargin = Math.round((inputs.targetAssignmentFee - operatorCosts) * 100) / 100;
+    }
+  }
+  return <div className="acq-stack">
+    <OfferCheck
+      key={JSON.stringify([contract.id, contract.price, lead.zip, lead.propertyType, repairs, operatorCosts, targetMargin, saved?.name])}
+      contextLabel={lead.synthetic ? "Fictional practice scenario" : "Private operator worksheet"}
+      property={{ label: `Property file ${lead.id}`, zip: lead.zip, propertyType: lead.propertyType }}
+      buyers={buyers}
+      referenceOffers={referenceOffers}
+      initial={{ sellerPrice: contract.price, repairs, operatorCosts, targetMargin }}
+    />
+    <div className="acq-muted">
+      <p>Seller source dated {dueDate(lead.sourceDate)}. Starting price comes from the contract signed {prettyDate(contract.signedAt)}.
+        {plan ? ` The ${plan.name} scenario was saved ${prettyDate(plan.recordedAt)}. Review its repair and cost assumptions before relying on this price.` :
+        underwriting ? ` The repair estimate was recorded ${prettyDate(underwriting.recordedAt)}. Reconfirm it against current work needed.` : " Enter a supported repair estimate."}</p>
+      <p>Operator costs combine closing, marketing and other deal costs. The target margin is the saved gross fee less those costs. Reconfirm dated buyer criteria before preparing a manual packet in Acquisition.</p>
+    </div>
+  </div>;
+}
+
+function ProfitScenarios({ state, synthetic, busy, command, workspaceId, now, sourceHolds, current }: PriceCheckContext & { synthetic: boolean; busy: boolean; command: CommandRunner; workspaceId: string; current: boolean }) {
   const [leadId, setLeadId] = useState("");
   const [name, setName] = useState<ScenarioName>("base");
   const leads = state.leads.filter(lead => lead.synthetic === synthetic);
@@ -169,6 +241,7 @@ function ProfitScenarios({ state, synthetic, busy, command, workspaceId }: { sta
   return <div className="acq-stack"><div className="acq-info"><Calculator size={20} /><p>Compare the numbers before you make an offer. Unknown costs stay unknown. Saving a scenario changes planning only; offers, signed prices and collected fees remain separate.</p></div><Panel title="Choose a seller lead" description="Use base, downside and upside to record your own assumptions."><div className="acq-toolbar"><label htmlFor="scenario-lead">Property</label><select className="acq-input" id="scenario-lead" value={lead?.id ?? ""} onChange={event => setLeadId(event.target.value)} disabled={busy || !leads.length}><option value="" disabled>Select a property</option>{leads.map(item => <option key={item.id} value={item.id}>{item.address} · {item.ownerName}</option>)}</select></div>{!lead && <Empty title="No seller leads in this view">Import authorized real leads, or choose the practice view for fictional records.</Empty>}</Panel>
     {lead && <><Panel title="Saved scenario comparison" description="Projected deal net before tax and unallocated business overhead.">{scenarios.length ? <div className="acq-table-wrap"><table><thead><tr><th>Scenario</th><th>Seller maximum</th><th>Assignment spread</th><th>Projected net</th><th>Assumptions</th></tr></thead><tbody>{SCENARIOS.map(scenarioName => { const saved = scenarios.find(item => item.name === scenarioName); if (!saved) return null; const result = calculateProfitScenario(saved.inputs); return <tr key={saved.id}><td><button className="acq-cell-button" onClick={() => setName(saved.name)}>{humanize(saved.name)}</button><small>{prettyDate(saved.recordedAt)}</small></td><td><Currency value={result.maximumSellerOffer} /></td><td><Currency value={result.assignmentSpread} /></td><td className={result.projectedNet != null && result.projectedNet < 0 ? "text-rose-300" : undefined}><Currency value={result.projectedNet} /></td><td>{saved.assumptions}<small>{result.missing.length ? `${result.missing.length} unknown inputs` : "All scenario inputs entered"}</small></td></tr>; })}</tbody></table></div> : <Empty title="No saved scenarios yet">Start with the values you can support. Leave unverified amounts blank instead of entering zero.</Empty>}</Panel>
       <Panel title="Model a scenario" description="Underwriting and an existing contract may prefill their corresponding inputs. Review all assumptions before saving."><div className="acq-toolbar"><label htmlFor="scenario-name">Scenario</label><select className="acq-input" id="scenario-name" value={name} onChange={event => setName(event.target.value as ScenarioName)} disabled={busy}>{SCENARIOS.map(item => <option key={item} value={item}>{humanize(item)}</option>)}</select><Link className="acq-text-button" href={acquisitionLink(workspaceId, { tab: "leads", leadId: lead.id })}>Open comps and actual offers<ArrowRight size={13} /></Link></div><ScenarioForm key={`${lead.id}:${name}:${selected?.recordedAt ?? "new"}`} lead={lead} name={name} saved={selected} defaults={initialInputs(lead, contract?.price ?? null)} busy={busy} command={command} /></Panel></>}
+    {lead && current && <ContractPriceCheck state={state} now={now} sourceHolds={sourceHolds} lead={lead} contract={contract} saved={selected} />}
   </div>;
 }
 

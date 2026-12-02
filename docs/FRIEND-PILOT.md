@@ -15,6 +15,37 @@ Give your friend the [Sangam DEV product guide](https://sangam-partner-dev.verce
 4. Model a share of an example assignment fee. Have your friend explain which amount the percentage applies to and which event would establish an actual payment.
 5. Open **Partner worksheet** and choose **Download test summary**. Ask your friend to return the text file with their answers about the lead evidence, buyer criteria, where they hesitated and what monthly access would be worth to them.
 
+## Decide whether Sangam earns a spot on their desk
+
+Run this free comparison with one friend before quoting time savings or choosing a subscription price. For a first attempt, run it before the guided walkthrough, which reveals the bungalow answer. If the friend has already seen the answer, label that run a rehearsal. Use the two fictional deals below and the same buyer criteria in each tool. Give the tester the input tables without the answer key. Ask them to use their usual spreadsheet or notes first on the bungalow, then Sangam. Reverse that order on the duplex. Record any assistance or time spent entering inputs. Enter the actual observations in **Partner worksheet → Trial scorecard** and download the result. [Open the scorecard worksheet](https://sangam-partner-dev.vercel.app/#partner-worksheet)
+
+| Fictional input | Orange Grove bungalow | Valley View duplex |
+| --- | --- | --- |
+| ZIP and property type | 92503, single-family | 92324, duplex |
+| Seller price | $400,000 | $370,000 |
+| Operator costs and target net margin | $5,000 and $15,000 | $5,000 and $15,000 |
+| First repair estimate | $42,000 | $30,000 |
+| Revised repair estimate | $55,000 | $45,000 |
+
+| Sample buyer | ZIPs | Type | Purchase price | Maximum repairs |
+| --- | --- | --- | --- | --- |
+| Citrus House Co. | 92503, 92553 | Single-family | $300,000 to $450,000 | $50,000 |
+| Foothill Renovations | 92503, 92376 | Single-family | $320,000 to $410,000 | $80,000 |
+| Valley Duplex Group | 92324, 92376 | Duplex | $310,000 to $500,000 | $40,000 |
+
+For each run, start timing when the tester receives the inputs. Stop when they write the required buyer price, initial qualifying buyer, result after the revised repair estimate and the next fact or term they would confirm. A hold is a valid decision. Save all four times and answers. A missing or incorrect answer counts as incomplete.
+
+**Reviewer key.** The bungalow requires $420,000. Citrus fits at $42,000 in repairs. At $55,000 the estimate exceeds its ceiling by $5,000, and Foothill's price ceiling is $10,000 short. The duplex requires $390,000. Valley fits at $30,000 in repairs. The revised estimate exceeds its limit by $5,000. Neither revised deal fits the three buyers as stated.
+
+| Buying signal | Proposed rule for this test |
+| --- | --- |
+| Time to a usable decision | Require two correct completed runs in each tool. Compare the sum of Sangam's two times with the sum of the two usual-workflow times. Count a time advantage only if Sangam is faster overall. |
+| Explainability | Require 2 of 2 correct Sangam case answers without help. Each answer must justify a buyer's inclusion and explain a changed outcome with the relevant number. |
+| Unsupported handoffs | Require 0 of 2 revised cases recommended for buyer outreach while all three buyers fall outside the stated terms. |
+| Willingness to pay | Ask privately what tool or task this would replace, at what monthly price they would use it, and whether they would bring their own permitted records to a second test. Count a positive signal only if the tester names the work, quotes a positive amount and accepts a follow-up trial. Record 0 or 1 out of one tester. |
+
+Use the results to decide whether to repeat the test with another wholesaler. Repeating a fictional case can reward memory, even with the order reversed. A quoted price is stated interest. Record revenue only after an actual payment.
+
 ## Source the first real inquiries for $0
 
 Start with three to five owners who directly asked your friend's business about selling. An existing website inquiry, an inbound call with a dated note, or a seller email can supply the record. If the friend has no inbound inquiries, give interested owners a form that names the buying business, explains how their details will be used, and asks how they want that business to reply. Keep the original inquiry and disclosure privately under a reference the operator can retrieve.
