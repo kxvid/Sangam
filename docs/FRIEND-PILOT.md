@@ -1,6 +1,6 @@
 # Test Sangam with a wholesaler
 
-Give your friend the [Sangam DEV dashboard](https://sangam-partner-dev.vercel.app/). It opens without a Sangam account and contains four fictional leads. They can also open the standalone HTML file offline. Each browser keeps its own practice state.
+Give your friend the [Sangam DEV product guide](https://sangam-partner-dev.vercel.app/#product-guide). It opens without an account and explains what the wholesaler brings, what the software does and which decisions the wholesaler makes. **Open bungalow file** starts the exercise. The same four fictional properties are available in the standalone HTML file offline. Each browser keeps its own practice state.
 
 | Environment | What belongs there |
 | --- | --- |
@@ -9,11 +9,11 @@ Give your friend the [Sangam DEV dashboard](https://sangam-partner-dev.vercel.ap
 
 ## A ten-minute practice run
 
-1. Open the lab and locate the **Dev** designation before changing anything.
+1. Open the product guide and locate **DEV · Fictional data** before changing anything.
 2. Pick a fictional opportunity. Identify the source, the reason for its priority and the next decision. Compare it with a candidate that needs more information.
 3. Shortlist the Orange Grove bungalow, simulate an offer and signed contract, then review buyer fits. Expand the top buyer to see the ZIP, price, type and repairs criteria. Check what changed on the dashboard, then reload and see whether the browser remembered your work.
 4. Model a share of an example assignment fee. Have your friend explain which amount the percentage applies to and which event would establish an actual payment.
-5. Ask for three pieces of feedback. Which lead would they work first, what fact would they verify, and where did they hesitate? Use **Partner worksheet → Download test summary** and ask them to return the text file with their answers.
+5. Open **Partner worksheet** and choose **Download test summary**. Ask your friend to return the text file with their answers about the lead evidence, buyer criteria, where they hesitated and what monthly access would be worth to them.
 
 ## Source the first real inquiries for $0
 

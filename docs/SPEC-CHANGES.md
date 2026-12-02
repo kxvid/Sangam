@@ -92,3 +92,15 @@ See [Free public-data sources](FREE-DATA-SOURCES.md) for verified endpoints, sou
 The app build flagged the existing Next.js version. This branch updates Next.js from 16.4.3 to 16.4.6 to clear the dependency audit and release checks.
 
 See the [friend pilot guide](FRIEND-PILOT.md) for the exercise, data sources and compensation questions.
+
+## Customer dashboard and illustrated walkthrough · December 2, 2026
+
+| Change from the original operating dashboard | Why |
+| --- | --- |
+| Give prospective customers a shareable Product guide with an illustrated example, alongside the working DEV desk. | A wholesaler can learn what software access includes and try the decisions before bringing seller records or signing in. |
+| Plot each sample score against the eight-point research threshold and expose each buyer's four criteria. | The tester can explain both a shortlist decision and a buyer exclusion. The points express research priority. Seller interest and a buyer's offer require their own evidence. |
+| Show permitted first-party intake, county parcel lookups and vendor-use restrictions in a dedicated Data sources view. | Testing with another business requires a clear source for each field and permission to use the records in that workspace. |
+| Visualize the gross fee split and add a monthly software-value question to the downloadable practice notes. | The friend can evaluate software pricing separately from deciding whether a real contract or compensation agreement supports any payment. |
+| Build the demo with local daisyUI controls, a shadcn comparison table and an embedded Higgsfield illustration. Provide editable Figma wireframes and an offline file. | The same guide works during a sales call or offline, without credentials, third-party image requests or access to another operator's data. |
+
+[Product guide](https://sangam-partner-dev.vercel.app/#product-guide) · [Design and verification notes](DEV-DESIGN-REVIEW.md)
