@@ -40,8 +40,8 @@ const errors = [];
 const readBody = async request => { const buffers = []; for await (const part of request) buffers.push(part); return JSON.parse(Buffer.concat(buffers).toString('utf8')); };
 try {
   await build({ stdin: { contents: 'import React from "react"; import {createRoot} from "react-dom/client"; import {OperationsDesk} from "./components/operations-desk"; createRoot(document.getElementById("root")).render(<OperationsDesk/>);', resolveDir: root, sourcefile: 'operations-fixture.tsx', loader: 'tsx' }, outfile: join(temporary, 'app.js'), bundle: true, platform: 'browser', format: 'iife', jsx: 'automatic', define: { 'process.env.NODE_ENV': '"production"' }, plugins: [{ name: 'fixture-link', setup(build) { build.onResolve({ filter: /^next\/link$/ }, () => ({ path: 'link', namespace: 'fixture' })); build.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({ contents: 'import React from "react"; export default function Link(props){return <a {...props}/>}', loader: 'jsx', resolveDir: root })); } }] });
-  execFileSync(process.execPath, [resolve(root, 'node_modules/tailwindcss/lib/cli.js'), '-i', resolve(root, 'app/globals.css'), '-o', join(temporary, 'app.css'), '--minify'], { cwd: root, stdio: 'pipe' });
-  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fictional operations fixture</title><link rel="stylesheet" href="/app.css"></head><body><main id="root" style="max-width:1200px;margin:auto;padding:24px"></main><script src="/app.js"></script></body></html>';
+  execFileSync(process.execPath, [resolve(root, 'node_modules/tailwindcss/lib/cli.js'), '-i', resolve(root, 'app/globals.css'), '-o', join(temporary, 'shell.css'), '--minify'], { cwd: root, stdio: 'pipe' });
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fictional operations fixture</title><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/app.css"></head><body><main id="root" style="max-width:1200px;margin:auto;padding:24px"></main><script src="/app.js"></script></body></html>';
   server = createServer(async (request, response) => {
     const json = (status, body) => { response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); response.end(JSON.stringify(body)); };
     try {
@@ -67,7 +67,7 @@ try {
         }
         return json(200, { state: current.state, version: current.version, summary: summarize(current.state, now), asOf: now, sourceHolds: id === workspace.id ? sourceHolds : {}, workspace: id === workspace.id ? workspace : emptyWorkspace, role: 'admin', result });
       }
-      if (['/app.js', '/app.css'].includes(url.pathname)) { response.writeHead(200, { 'Content-Type': url.pathname.endsWith('.js') ? 'text/javascript' : 'text/css' }); response.end(await readFile(join(temporary, url.pathname.slice(1)))); return; }
+      if (['/app.js', '/app.css', '/shell.css'].includes(url.pathname)) { response.writeHead(200, { 'Content-Type': url.pathname.endsWith('.js') ? 'text/javascript' : 'text/css' }); response.end(await readFile(join(temporary, url.pathname.slice(1)))); return; }
       if (url.pathname.startsWith('/api/')) return json(404, { error: 'No external source is enabled in this test' });
       response.writeHead(200, { 'Content-Type': 'text/html' }); response.end(html);
     } catch (error) { json(400, { error: error.message }); }
@@ -97,6 +97,52 @@ try {
   await page.getByRole('button', { name: 'Refresh operations', exact: true }).click();
   await page.getByText('Coordinate the approaching closing', { exact: true }).waitFor();
   await tab('Profit scenarios');
+  const check = page.getByRole('region', { name: 'Buyer price check', exact: true });
+  const refresh = page.getByRole('button', { name: 'Refresh operations', exact: true });
+  sourceHolds = { [leadId]: 'Fixture source needs review.' };
+  await refresh.click();
+  await page.getByText('Fixture source needs review.', { exact: false }).waitFor();
+  assert.equal(await check.count(), 0, 'A current source hold prevents named comparisons.');
+  const originalState = structuredClone(store.state);
+  const fixtureBuyer = store.state.buyers[0];
+  for (const difference of [
+    { synthetic: false }, { active: false }, { permissionAt: '2026-10-30T16:00:00Z' },
+    { sourceReference: '' }, { updatedAt: '2026-10-30T16:00:00Z' },
+  ]) {
+    const id = randomUUID();
+    store.state.buyers.push({ ...fixtureBuyer, id, name: 'Unusable buyer ' + id, ...difference });
+  }
+  const excludedId = randomUUID();
+  store.state.buyers.push({ ...fixtureBuyer, id: randomUUID(), name: 'Older permitted buyer', permissionAt: '2026-09-01T12:00:00Z', updatedAt: '2026-09-01T12:00:00Z' });
+  store.state.buyers.push({ ...fixtureBuyer, id: excludedId, name: 'Unusable buyer suppressed' });
+  store.state.suppressions.push({ id: randomUUID(), leadId: '', buyerId: excludedId, phone: '', email: '', ownerName: '', mailingAddress: '', reason: 'Fixture suppression', createdAt: now, actorId: actor.actorId });
+  sourceHolds = {};
+  store.state.contracts = [];
+  await refresh.click();
+  await page.getByText(/Record a signed, assignable contract and its disclosures/).waitFor();
+  assert.equal(await check.count(), 0, 'An uncontracted property cannot compare named buyers.');
+  store.state.contracts = originalState.contracts;
+  store.state.leads[0].sourceDate = '2026-08-29';
+  store.state.leads[0].underwriting.recordedAt = '2026-09-01T12:00:00Z';
+  await refresh.click();
+  await check.getByLabel('Seller contract price').waitFor();
+  assert.equal(await check.getByLabel('Seller contract price').inputValue(), '300000');
+  assert.equal(await check.getByLabel('Estimated repairs').inputValue(), '50000');
+  assert.equal(await check.getByLabel('Operator costs').inputValue(), '', 'Unknown operator costs must stay blank.');
+  await check.getByLabel('Operator costs').fill('3000');
+  await check.getByLabel('Target net assignment margin').fill('12000');
+  await check.getByText('Example Buyer LLC', { exact: true }).first().waitFor();
+  await check.getByText('Older permitted buyer', { exact: true }).first().waitFor();
+  await page.getByText(/Seller source dated Aug 29, 2026/).waitFor();
+  assert.doesNotMatch(await check.innerText(), /Unusable buyer|buyer@example\.com|9095550101/);
+  const downloaded = page.waitForEvent('download');
+  await check.getByRole('button', { name: 'Download decision brief' }).click();
+  const brief = await readFile(await (await downloaded).path(), 'utf8');
+  assert.match(brief, /Older permitted buyer/);
+  assert.match(brief, /2026-09-01|Sep(?:tember)? 1, 2026/, 'The internal brief carries older buyer profile dates for reconfirmation.');
+  assert.doesNotMatch(brief, /Unusable buyer|buyer@example\.com|9095550101|101 Example Street/);
+  assert.equal(store.version, 0, 'Private pricing changes must not submit a workspace command.');
+  store.state = originalState;
   await page.getByLabel('Repair contingency (%)').fill('15');
   await page.getByLabel('Buyer total purchase price ($)').fill('315000');
   await page.getByLabel('Your closing costs ($)').fill('1500');
@@ -108,11 +154,17 @@ try {
   await notice('Scenario saved.');
   assert.equal(store.state.profitScenarios.length, 1);
   assert.equal(store.state.profitScenarios[0].inputs.rehabContingencyPercent, 0.15);
+  assert.equal(await check.getByLabel('Operator costs').inputValue(), '3000');
+  assert.equal(await check.getByLabel('Target net assignment margin').inputValue(), '12000');
   assert.equal(summarize(store.state, now).launchedAt, null);
   assert.equal(store.state.offers.length, 1, 'Saving a plan must not create another offer');
+  store.state.profitScenarios[0].recordedAt = '2026-09-01T12:00:00Z';
   await page.reload(); await tab('Profit scenarios'); await page.getByLabel('Data view', { exact: true }).selectOption('practice');
   await page.getByText('SYNTHETIC comparison only;', { exact: false }).first().waitFor();
   assert.equal(await page.getByLabel('Repair contingency (%)').inputValue(), '15');
+  assert.equal(await check.getByLabel('Operator costs').inputValue(), '3000', 'Older saved costs remain available for modeling.');
+  assert.equal(await check.getByLabel('Target net assignment margin').inputValue(), '12000');
+  await page.getByText(/base scenario was saved Sep 1, 2026/).waitFor();
   staleNext = true;
   await page.getByLabel('Other deal costs ($)').fill('2000');
   await page.getByRole('button', { name: 'Save base scenario' }).click();
@@ -131,20 +183,28 @@ try {
   assert.equal(store.state.buyerActivities.length, 1, 'Repeating unchanged submission is idempotent');
   await page.getByLabel('Action', { exact: true }).selectOption('offer_received');
   await page.getByLabel('Actual event date and time').fill('2026-10-29T09:00');
-  await page.getByLabel("Buyer's total purchase price ($)").fill('315000');
+  await page.getByLabel("Buyer's total purchase price ($)").fill('314800');
   await page.getByLabel('Evidence or planning reference').fill('SYNTHETIC offer received');
   await page.getByLabel('This actual event completes the open planned follow-up').check();
   await page.getByRole('button', { name: 'Save actual buyer activity' }).click(); await notice('Buyer activity recorded.');
-  assert.equal(store.state.buyerActivities.length, 2); assert.equal(store.state.buyerActivities[1].amount, 315000);
+  assert.equal(store.state.buyerActivities.length, 2); assert.equal(store.state.buyerActivities[1].amount, 314800);
   await page.getByText('No open follow-up', { exact: true }).waitFor();
   assert.equal(summarize(store.state, now).progress.assignmentFees, 0);
   await page.getByRole('button', { name: 'Save actual buyer activity' }).click(); await notice('Buyer activity recorded.');
   assert.equal(store.state.buyerActivities.length, 2, 'Changed projection must not mutate the saved retry payload');
+  await tab('Profit scenarios');
+  await check.getByText(/\$314,800/).first().waitFor();
+  assert.match(await check.innerText(), /\$11,800/, 'Offer less signed price and operator costs gives this modeled net.');
+  await tab('Buyer follow-ups');
+  await page.getByRole('button', { name: 'Example Buyer LLC', exact: true }).click();
   await page.getByLabel('Action', { exact: true }).selectOption('offer_withdrawn');
   await page.getByLabel('Actual event date and time').fill('2026-10-29T09:00');
   await page.getByLabel('Evidence or planning reference').fill('SYNTHETIC withdrawal');
   await page.getByRole('button', { name: 'Save actual buyer activity' }).click(); await notice('Buyer activity recorded.');
   assert.equal(store.state.buyerActivities.length, 3); assert.equal(store.state.contracts[0].termination, null);
+  await tab('Profit scenarios');
+  await check.waitFor();
+  assert.doesNotMatch(await check.innerText(), /\$314,800|\$11,800/, 'Withdrawn offers cannot support the price comparison.');
   await tab('Readiness');
   await page.getByRole('heading', { name: 'The real outreach clock has not started.' }).waitFor();
   await page.getByText('Not enabled', { exact: true }).waitFor();
@@ -164,8 +224,9 @@ try {
   await tab('Profit scenarios');
   await page.getByRole('heading', { name: 'No seller leads in this view' }).waitFor();
   assert.equal(await page.getByText('SYNTHETIC comparison only;', { exact: false }).count(), 0, 'Other workspace must not show scenario content');
+  assert.equal(await check.count(), 0, 'Other workspace must not show private price comparisons.');
   await tab('Readiness'); await page.setViewportSize({ width: 390, height: 844 });
   assert.ok(await page.locator('body').evaluate(body => body.scrollWidth <= window.innerWidth + 1), 'Mobile layout must not overflow');
   assert.deepEqual(errors, []);
-  console.log('Operations UI: 15 fictional checks passed (real/practice queue separation, calendar dates and deep links, current source holds, scenario calculation/save/reload, stale-state rejection, planned/actual buyer activity, idempotent retry, task completion, offer withdrawal, no invented KPIs, explicit address lookup and result isolation, workspace isolation and mobile layout). No production requests or outbound actions.');
+  console.log('Operations UI checks passed, including signed-contract price scenarios, buyer permission and source holds, workspace isolation, saved assumptions, manual buyer activity, readiness and mobile layout. All records and requests used the local fixture.');
 } finally { await browser?.close(); if (server) await new Promise(resolve => server.close(resolve)); await rm(temporary, { recursive: true, force: true }); }

@@ -8,6 +8,9 @@
   },
   "scripts": {
     "dev": "next dev",
+    "build:pilot": "node scripts/build-pilot-lab.mjs",
+    "prebuild": "npm run build:pilot",
+    "predev": "npm run build:pilot",
     "build": "next build --webpack",
     "start": "next start",
     "score-deal": "tsx src/jobs/score-deal.ts",
@@ -16,10 +19,10 @@
     "outreach": "tsx src/jobs/send-outreach.ts",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:unit && npm run test:db",
-    "test:unit": "node --import tsx --test tests/acquisition.test.ts tests/http.test.ts tests/auth.test.ts tests/side-effects.test.ts tests/capacity.test.ts tests/automation-engine.test.ts tests/automation-research.test.ts tests/automation-worker.test.ts tests/automation-boundary.test.ts tests/public-data.test.ts tests/public-data-request.test.ts tests/operations.test.ts",
+    "test:unit": "node --import tsx --test tests/acquisition.test.ts tests/http.test.ts tests/auth.test.ts tests/side-effects.test.ts tests/capacity.test.ts tests/automation-engine.test.ts tests/automation-research.test.ts tests/automation-worker.test.ts tests/automation-boundary.test.ts tests/public-data.test.ts tests/public-data-request.test.ts tests/operations.test.ts tests/offer-check.test.ts",
     "test:db": "node scripts/test-database.mjs",
     "check": "npm run typecheck && npm test && npm run build",
-    "test:browser": "node --import tsx scripts/test-browser.mjs && node --import tsx scripts/test-automation-browser.mjs && node --import tsx scripts/test-operations-browser.mjs",
+    "test:browser": "node --import tsx scripts/test-browser.mjs && node --import tsx scripts/test-automation-browser.mjs && node --import tsx scripts/test-operations-browser.mjs && node scripts/test-pilot-lab.mjs",
     "test:production": "node scripts/test-production-smoke.mjs"
   },
   "dependencies": {
@@ -28,7 +31,7 @@
     "clsx": "2.1.1",
     "dotenv": "16.6.1",
     "lucide-react": "0.460.0",
-    "next": "16.4.3",
+    "next": "16.4.6",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "zod": "4.6.7"
@@ -40,6 +43,8 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "autoprefixer": "10.5.0",
+    "axe-core": "4.14.1",
+    "daisyui": "4.12.24",
     "esbuild": "0.28.2",
     "pg": "8.23.1",
     "postcss": "8.5.23",

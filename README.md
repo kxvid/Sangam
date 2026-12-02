@@ -4,6 +4,10 @@ A private workspace for Kahla Labs LLC's Inland Empire pilot: import authorized 
 
 **Mail and calls are manual.** Authorized uploaded exports are validated, deduplicated, scored and matched automatically. Scheduled refreshes re-evaluate stored records without changing their source dates. A separate explicit Census lookup sends only one selected property address and returns suggestions. No SMS, email, automated calls, bulk scraping, skip tracing, AI requests or new PropStream fetching runs in this release. Exporting a file does not mark a touch or start the pilot clock.
 
+## Wholesaler friend test
+
+Share the [bungalow deal test](https://sangam-partner-dev.vercel.app/#deal-test/ie-101) with a wholesaler who already has seller leads and buyer relationships. They can change repairs, seller price, costs or the margin they want, then download the buyer-by-buyer reasoning. The [product guide](https://sangam-partner-dev.vercel.app/#product-guide) explains the package. The Partner worksheet can compare measured review times and record the tester's stated willingness to pay. For offline use, run `npm run build:pilot` and share `public/dev/partner-lab.html`. The DEV file uses fictional records. The signed-in sidebar labels the connected workspace PROD, PREVIEW or LOCAL according to its deployment. [Customer package](docs/WHOLESALER-PRODUCT.md) · [Friend-test protocol and real-data intake](docs/FRIEND-PILOT.md)
+
 ## Start here
 
 - [Operator guide](docs/GETTING_STARTED.md): test the workflow, import real leads and prepare the first batch.

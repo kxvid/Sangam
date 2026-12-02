@@ -1,0 +1,72 @@
+.check {
+  container-type: inline-size;
+  --ink: #193b31;
+  --muted: #45594c;
+  --line: #c6cfbf;
+  --paper: #fffdf6;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.check *, .check *::before, .check *::after { box-sizing: border-box; }
+.check :where(p, h2, dl, dt, dd) { margin: 0; }
+.check .header h2 { margin: 0 0 .4rem; color: var(--ink); font: 500 clamp(1.45rem, 4cqi, 2.35rem)/1.13 "Iowan Old Style", Georgia, serif; letter-spacing: -.035em; }
+.header p, .formula, .conclusion p { color: var(--muted); font-size: .9rem; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .8rem 1rem; margin-top: 1.15rem; }
+.inputs > div { min-width: 0; align-self: end; }
+.inputs label { display: block; color: var(--ink); font-weight: 600; font-size: .85rem; margin-bottom: .3rem; }
+.moneyInput { display: flex; align-items: center; min-height: 44px; border: 1px solid #7d9082; border-radius: 4px; background: white; }
+.moneyInput > span { color: var(--muted); padding-left: .65rem; }
+.check .moneyInput input { width: 100%; min-width: 0; min-height: 44px; padding: .4rem .6rem; border: 0; background: transparent; color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+.moneyInput input::placeholder { color: #606c62; }
+.moneyInput:focus-within { outline: 3px solid #964529; outline-offset: 2px; }
+.check .moneyInput input:focus { outline: 0; box-shadow: none; }
+.inputs .error { color: #8c341e; margin-top: .35rem; font-size: .8rem; }
+.check button { cursor: pointer; font: 600 .88rem/1.35 "Avenir Next", system-ui, sans-serif; min-height: 44px; }
+.check summary:focus-visible, .check button:focus-visible { outline: 3px solid #964529; outline-offset: 3px; }
+.check .tryExample { color: #1a533d; background: transparent; border: 0; padding: .35rem 0; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.tryExample:hover { color: #82391e; }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1rem; padding: .9rem 1rem; margin-top: 1rem; background: #e8eee3; border-left: 3px solid #37654b; }
+.readout span, .conclusion dt { display: block; color: var(--muted); font-size: .82rem; font-weight: 600; }
+.readout strong, .conclusion dd { color: var(--ink); font: 500 clamp(1.5rem, 5cqi, 2.25rem)/1.25 "Iowan Old Style", Georgia, serif; font-variant-numeric: tabular-nums; }
+.readout small { font: 500 .9rem/1.4 system-ui, sans-serif; }
+.formula { margin: .55rem 0 .85rem; font-size: .81rem; }
+.results { border-top: 1px solid var(--line); }
+.buyer { margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--line); }
+.buyer summary { cursor: pointer; display: block; min-height: 44px; padding: .67rem 1.5rem .67rem 0; position: relative; }
+.buyer summary::-webkit-details-marker { display: none; }
+.buyer summary::after { content: ""; position: absolute; top: 1.15rem; right: .35rem; width: .5rem; height: .5rem; border: solid var(--ink); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.buyer[open] summary::after { transform: rotate(225deg); }
+.buyer summary:hover b { text-decoration: underline; }
+.summaryRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem .8rem; color: var(--ink); }
+.status { font-size: .8rem; font-weight: 650; color: #68502b; }
+.status[data-status="fits"] { color: #28563f; }
+.status[data-status="outside"] { color: #883a24; }
+.preview, .buyer dl { color: var(--muted); font-size: .82rem; }
+.preview { display: block; margin-top: .22rem; }
+.buyer dl { padding: 0 .5rem .7rem; }
+.buyer dl > div { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.6fr); gap: .7rem; padding: .2rem 0; }
+.buyer dt { font-weight: 600; }
+.offers { margin-top: 1.15rem; padding: .9rem 1rem; background: #f4f1e6; border-left: 3px solid #a95d3b; }
+.offers h3 { color: var(--ink); margin: 0 0 .3rem; font: 600 1rem/1.35 "Avenir Next", system-ui, sans-serif; }
+.offers p, .offerLine time, .offerLine dt { font-size: .82rem; color: var(--muted); }
+.offerLine { padding: .75rem 0; border-top: 1px solid var(--line); margin-top: .6rem; }
+.offerLine b, .offerLine time { display: block; }
+.offerLine dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .6rem; margin-top: .6rem; }
+.offerLine dd { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.conclusion { margin-top: 1rem; }
+.conclusion p { margin-top: .4rem; }
+.conclusion p b { color: var(--ink); }
+.check .conclusion button { padding: .55rem .9rem; margin-top: .8rem; background: #295741; color: #fff; border: 1px solid #295741; border-radius: 5px; text-align: left; }
+.check .conclusion button:hover { background: #193b31; }
+@container (max-width: 19rem) {
+  .buyer dl > div { grid-template-columns: 1fr; gap: 0; }
+}

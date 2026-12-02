@@ -24,3 +24,6 @@ playwright-report/
 test-results/
 .env*
 !.env.example
+
+# Reproducible standalone partner demo
+/public/dev/partner-lab.html

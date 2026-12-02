@@ -78,3 +78,41 @@ The autonomous part is validation, scoring, explained matching, refreshing autho
 - No new paid service or subscription was purchased for these features. Free source access does not eliminate hosting, storage, authentication, mail, phone, data-licensing or human operating costs. The original budget remains a planning assumption; modeled profit is not collected cash and excludes tax and any unallocated overhead.
 
 See [Free public-data sources](FREE-DATA-SOURCES.md) for verified endpoints, source dates, access failures and integration limits. Paid public SaaS billing, entitlements and self-service customer onboarding are not represented as complete by this build.
+
+
+## Friend pilot and environment labels · December 2, 2026
+
+| Change from the original plan | Why |
+| --- | --- |
+| Host a standalone DEV lab on a dedicated static site and offer an offline copy with the same four invented properties and three invented buyers. Label the connected app with its hosting environment. | A wholesaler can test the workflow and return a summary without a production account or access to Kahla's records. |
+| Display the score evidence and apply four buyer criteria to a simulated contract. | The tester can explain why one opportunity qualifies and why a particular buyer fits. |
+| Start the friend's real-data trial with their own permitted inbound inquiries in a separate workspace. Use the county assessor to check individual parcels. | The operator chose zero paid data spend. The vendor terms reviewed December 2 restrict using PropWire records or summaries in a third-party product. |
+| Add an illustrative percentage worksheet calculated on a gross assignment fee. | The parties can evaluate pricing while they establish their roles, data rights and any legally supportable compensation agreement. |
+
+The app build flagged the existing Next.js version. This branch updates Next.js from 16.4.3 to 16.4.6 to clear the dependency audit and release checks.
+
+See the [friend pilot guide](FRIEND-PILOT.md) for the exercise, data sources and compensation questions.
+
+## Customer dashboard and illustrated walkthrough · December 2, 2026
+
+| Change from the original operating dashboard | Why |
+| --- | --- |
+| Give prospective customers a shareable Product guide with an illustrated example, alongside the working DEV desk. | A wholesaler can learn what software access includes and try the decisions before bringing seller records or signing in. |
+| Plot each sample score against the eight-point research threshold and expose each buyer's four criteria. | The tester can explain both a shortlist decision and a buyer exclusion. The points express research priority. Seller interest and a buyer's offer require their own evidence. |
+| Show permitted first-party intake, county parcel lookups and vendor-use restrictions in a dedicated Data sources view. | Testing with another business requires a clear source for each field and permission to use the records in that workspace. |
+| Visualize the gross fee split and add a monthly software-value question to the downloadable practice notes. | The friend can evaluate software pricing separately from deciding whether a real contract or compensation agreement supports any payment. |
+| Build the demo with local daisyUI controls, a shadcn comparison table and an embedded Higgsfield illustration. Provide editable Figma wireframes and an offline file. | The same guide works during a sales call or offline, without credentials, third-party image requests or access to another operator's data. |
+
+[Product guide](https://sangam-partner-dev.vercel.app/#product-guide) · [Design and verification notes](DEV-DESIGN-REVIEW.md)
+
+## Buyer pricing and customer value test · December 2, 2026
+
+| Change | Reason |
+| --- | --- |
+| Focus the customer offer on independent wholesalers who bring seller leads and a known buyer roster. | Data discovery and marketplaces are already available. This customer needs to know whether the contract still fits their buyers after costs, repairs or price change. |
+| Expose four editable assumptions, exact buyer exclusions and a conditional seller-price ceiling. | A wholesaler can distinguish a price problem from a repair limit and see which revision would change the outcome. |
+| Compare a dated buyer reply with the modeled price and net, then export a decision brief. | It matters whether a number came from a buyer or a worksheet. A partner can reproduce the arithmetic and decide which terms need confirmation. |
+| Offer a two-case trial scorecard with a usual-workflow comparison and optional willingness-to-pay question. | A speed claim needs timed, correct decisions. The tester can record a slower or assisted result, and can quote zero as the value of access. |
+| Deploy the revised fictional demo separately and prepare the signed-contract integration in the existing release pull request. | The friend can test immediately while real workspace permissions, source rights, suppressions and manual delivery continue to govern live business operations. |
+
+[Interactive deal test](https://sangam-partner-dev.vercel.app/#deal-test/ie-101) · [Product positioning and sources](WHOLESALER-PRODUCT.md) · [Test protocol](FRIEND-PILOT.md)
